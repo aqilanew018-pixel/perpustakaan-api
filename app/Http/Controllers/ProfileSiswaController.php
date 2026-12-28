@@ -7,13 +7,11 @@ use Illuminate\Http\Request;
 
 class ProfileSiswaController extends Controller
 {
-    // GET: Menampilkan semua data siswa
     public function index()
     {
         return response()->json(ProfileSiswa::all(), 200);
     }
 
-    // POST: Menambahkan data siswa baru
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -30,51 +28,30 @@ class ProfileSiswaController extends Controller
         return response()->json($siswa, 201);
     }
 
-    // GET: Menampilkan detail 1 siswa berdasarkan ID
-    public function show($id)
+    public function show(ProfileSiswa $profileSiswa)
     {
-        $siswa = ProfileSiswa::find($id);
-
-        if (!$siswa) {
-            return response()->json(['message' => 'Data siswa tidak ditemukan'], 404);
-        }
-
-        return response()->json($siswa, 200);
+        return response()->json($profileSiswa, 200);
     }
 
-    // PUT: Mengubah data siswa berdasarkan ID
-    public function update(Request $request, $id)
+    public function update(Request $request, ProfileSiswa $profileSiswa)
     {
-        $siswa = ProfileSiswa::find($id);
-
-        if (!$siswa) {
-            return response()->json(['message' => 'Data siswa tidak ditemukan'], 404);
-        }
-
         $validated = $request->validate([
             'nama' => 'required|string|max:255',
-            'nis' => 'required|string|unique:profile_siswa,nis,' . $id,
+            'nis' => 'required|string|unique:profile_siswa,nis,' . $profileSiswa->id,
             'kelas' => 'required|string|max:50',
             'jurusan' => 'required|string|max:100',
-            'email' => 'required|email|unique:profile_siswa,email,' . $id,
+            'email' => 'required|email|unique:profile_siswa,email,' . $profileSiswa->id,
             'alamat' => 'required|string',
         ]);
 
-        $siswa->update($validated);
+        $profileSiswa->update($validated);
 
-        return response()->json($siswa, 200);
+        return response()->json($profileSiswa, 200);
     }
 
-    // DELETE: Menghapus data siswa berdasarkan ID
-    public function destroy($id)
+    public function destroy(ProfileSiswa $profileSiswa)
     {
-        $siswa = ProfileSiswa::find($id);
-
-        if (!$siswa) {
-            return response()->json(['message' => 'Data siswa tidak ditemukan'], 404);
-        }
-
-        $siswa->delete();
+        $profileSiswa->delete();
 
         return response()->json(['message' => 'Data siswa berhasil dihapus'], 200);
     }
